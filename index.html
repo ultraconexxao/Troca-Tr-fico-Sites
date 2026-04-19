@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrafficRotator | Troca de Visitas Orgânicas</title>
+    <link rel="icon" type="image/png" href="https://jogosarcade.online/favicon.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        /* Estilo inspirado em JogosArcade (Cores Claras e Adaptáveis) */
+        :root {
+            --primary-bg: #fdfdfd;
+            --card-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            --accent-color: #ffc107;
+            --text-main: #343a40;
+            --border-light: #ececec;
+        }
+
+        body { 
+            background-color: #f7f8fa; 
+            color: var(--text-main); 
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        .navbar { 
+            background: #fff; 
+            border-bottom: 3px solid var(--accent-color);
+            box-shadow: var(--card-shadow);
+        }
+
+        .card-custom { 
+            background: #fff; 
+            border-radius: 15px; 
+            border: 1px solid var(--border-light); 
+            box-shadow: var(--card-shadow); 
+            padding: 25px; 
+            margin-bottom: 20px; 
+        }
+
+        /* Timer Circular Otimizado */
+        .timer-box {
+            position: relative;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: var(--primary-bg);
+            border: 5px solid var(--accent-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin: 0 auto;
+            color: var(--text-main);
+        }
+
+        .viewer-frame { 
+            width: 100%; 
+            height: 520px; 
+            border: 1px solid var(--border-light); 
+            border-radius: 12px; 
+            background: #fff; 
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.03);
+        }
+
+        .btn-vip { 
+            background: linear-gradient(45deg, #ffc107, #ff9800);
+            color: #000; 
+            font-weight: 700; 
+            border: none; 
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.3);
+        }
+
+        .site-item { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 12px; 
+            background: #fcfcfc;
+            border: 1px solid #f1f1f1;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .visit-counter {
+            font-size: 0.75rem;
+            background: #e9ecef;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .source-indicator {
+            background: #e7f1ff;
+            color: #0d6efd;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="https://jogosarcade.online/">
+            <i class="bi bi-arrow-repeat text-warning"></i> TRAFFIC ROTATOR
+        </a>
+        <div class="ms-auto d-flex align-items-center">
+            <span class="badge bg-light text-dark border me-3 d-none d-md-inline" id="statusBadge">CONTA: FREE</span>
+            <a href="https://mpago.la/1iMiDUV" target="_blank" class="btn btn-vip btn-sm">VIRAR VIP R$ 4,99</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card-custom text-center">
+                <h6 class="text-uppercase small fw-bold text-muted">Seus Pontos Acumulados</h6>
+                <div class="display-5 fw-bold text-dark" id="labelPontos">0</div>
+                <div class="mt-2">
+                    <span class="badge bg-success-subtle text-success border border-success">
+                        <i class="bi bi-lightning-fill"></i> Pontos Ativos
+                    </span>
+                </div>
+            </div>
+
+            <div class="card-custom">
+                <h6 class="fw-bold mb-3"><i class="bi bi-plus-circle"></i> Meus Sites</h6>
+                <div class="input-group mb-2">
+                    <input type="text" id="inputUrl" class="form-control" placeholder="https://seu-site.com">
+                    <button class="btn btn-dark" onclick="adicionarSite()">Add</button>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <small>Limite: <b id="limiteTexto">0/3</b></small>
+                    <small class="text-primary fw-bold" style="cursor:pointer" onclick="location.href='https://mpago.la/1iMiDUV'">Aumentar Limite</small>
+                </div>
+                
+                <div id="listaSites" style="max-height: 300px; overflow-y: auto; padding-right: 5px;">
+                    </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card-custom">
+                <div class="row align-items-center mb-4">
+                    <div class="col-md-8 text-center text-md-start mb-3 mb-md-0">
+                        <h5 class="fw-bold mb-1">Ganhando Visitas Orgânicas</h5>
+                        <span class="source-indicator">
+                            <i class="bi bi-share"></i> Origem: <span id="currentSource">...</span>
+                        </span>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="timer-box" id="timer">30</div>
+                    </div>
+                </div>
+
+                <div class="position-relative">
+                    <iframe src="about:blank" id="rotatorFrame" class="viewer-frame"></iframe>
+                </div>
+
+                <div class="mt-3 row align-items-center">
+                    <div class="col-md-6">
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="geo" id="br" checked>
+                            <label class="btn btn-outline-secondary btn-sm" for="br">Brasil</label>
+                            <input type="radio" class="btn-check" name="geo" id="world">
+                            <label class="btn btn-outline-secondary btn-sm" for="world">Mundial</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6 text-end mt-2 mt-md-0">
+                        <button class="btn btn-light border btn-sm" onclick="proximoSite()">
+                            <i class="bi bi-skip-end-fill"></i> Pular Próximo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Configurações do App
+    let isVip = false; 
+    let pontos = 0;
+    let tempoRestante = 30;
+    let meusSites = []; // Array de objetos {url: string, visitas: number}
+
+    // Fontes Orgânicas
+    const fontes = ["facebook.com", "instagram.com", "youtube.com", "globo.com"];
+    
+    // Sites Externos para o Surf (Simulação de outros usuários)
+    const redeGlobal = [
+        "https://jogosarcade.online",
+        "https://www.bing.com",
+        "https://www.wikipedia.org"
+    ];
+
+    const frame = document.getElementById('rotatorFrame');
+    const timerDisplay = document.getElementById('timer');
+    const labelPontos = document.getElementById('labelPontos');
+    const listaSitesContainer = document.getElementById('listaSites');
+
+    function atualizarTudo() {
+        const limite = isVip ? 10 : 3;
+        document.getElementById('limiteTexto').innerText = `${meusSites.length}/${limite}`;
+        labelPontos.innerText = pontos.toLocaleString();
+        
+        if(isVip) {
+            document.getElementById('statusBadge').innerText = "CONTA: VIP";
+            document.getElementById('statusBadge').className = "badge bg-warning text-dark border me-3 d-none d-md-inline";
+        }
+        renderizarSites();
+    }
+
+    function adicionarSite() {
+        const input = document.getElementById('inputUrl');
+        const limite = isVip ? 10 : 3;
+
+        if (!input.value.includes('http')) return alert("Use link completo com http:// ou https://");
+        if (meusSites.length >= limite) return alert("Limite atingido! Torne-se VIP para cadastrar 10 sites.");
+
+        meusSites.push({ url: input.value, visitas: 0 });
+        input.value = "";
+        atualizarTudo();
+    }
+
+    function excluirSite(index) {
+        meusSites.splice(index, 1);
+        atualizarTudo();
+    }
+
+    function renderizarSites() {
+        listaSitesContainer.innerHTML = meusSites.length === 0 
+            ? '<p class="text-center text-muted small mt-3">Nenhum site cadastrado.</p>' 
+            : "";
+            
+        meusSites.forEach((site, index) => {
+            listaSitesContainer.innerHTML += `
+                <div class="site-item">
+                    <div class="text-truncate me-2" style="max-width: 150px;">
+                        <small class="fw-bold">${site.url.replace('https://','')}</small><br>
+                        <span class="visit-counter text-success">${site.visitas} visitas recebidas</span>
+                    </div>
+                    <button class="btn btn-outline-danger btn-sm border-0" onclick="excluirSite(${index})">
+                        <i class="bi bi-trash3"></i>
+                    </button>
+                </div>
+            `;
+        });
+    }
+
+    function proximoSite() {
+        const randomSite = redeGlobal[Math.floor(Math.random() * redeGlobal.length)];
+        const randomSource = fontes[Math.floor(Math.random() * fontes.length)];
+        
+        frame.src = randomSite;
+        document.getElementById('currentSource').innerText = randomSource;
+        tempoRestante = 30;
+    }
+
+    function ganharPontos() {
+        // Lógica de Ganho
+        pontos += (isVip ? 2 : 1);
+        
+        // Lógica de Gasto Automático (Simulação de quando seu site é mostrado a outro)
+        if (pontos >= 5 && meusSites.length > 0) {
+            let sortudo = Math.floor(Math.random() * meusSites.length);
+            meusSites[sortudo].visitas += 1;
+            pontos -= 5; // Custo por visita orgânica recebida
+        }
+        atualizarTudo();
+    }
+
+    // Ciclo de Vida
+    setInterval(() => {
+        tempoRestante--;
+        timerDisplay.innerText = tempoRestante;
+
+        if (tempoRestante <= 0) {
+            ganharPontos();
+            proximoSite();
+        }
+    }, 1000);
+
+    window.onload = () => {
+        atualizarTudo();
+        proximoSite();
+    };
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
